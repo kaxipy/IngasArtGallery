@@ -3,13 +3,13 @@
    ===================================================== */
 const SETTINGS = {
   brand: "Inga.K art ინგას გალერეა, ხელნაკეთი სურათები",
-  whatsapp: "555 43 27 00",          // mom's WhatsApp, digits only (country code first, no + or spaces)
+  whatsapp: "555432700",          // mom's WhatsApp, digits only (country code first, no + or spaces)
   phoneDisplay: "+995 555 43 27 00",
   email: "inga.k.artgallery@gmail.com",
   instagram: "https://www.instagram.com/inga_k_art2025",  // full link, e.g. https://instagram.com/yourpage
   address: "აღმაშენებლის გამზირი, Rustavi, Georgia, 3700",
-  heroImage: "img/hero.jpg",         // empty = placeholder
-  storyImage: "img/story.jpg"
+  heroImage: "hero.jpg",         // empty = placeholder
+  storyImage: "story.jpg"
 };
 
 /* To add a product: copy one block, change the values.
