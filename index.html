@@ -33,6 +33,14 @@ html[lang=ka] .btn,html[lang=ru] .btn{letter-spacing:.04em}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pc img,.pc .ph{transition:transform .9s cubic-bezier(.2,.7,.2,1)}.pc:hover .imgbox>*{transform:scale(1.05)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(45vw 45vw at 0% 25%,color-mix(in srgb,var(--blush) 60%,transparent),transparent 70%),radial-gradient(45vw 45vw at 100% 75%,color-mix(in srgb,var(--champ) 60%,transparent),transparent 70%)}
+.mg{position:fixed;top:0;bottom:0;width:calc((100vw - 82.5rem) / 2);pointer-events:none;z-index:10}
+.mg-l{left:0}.mg-r{right:0}
+.strand{position:absolute;top:0;bottom:0;left:50%;width:14px;margin-left:-7px;background:radial-gradient(circle at 50% 50%,#fff 0,#f4ecdf 35%,#cbbca3 68%,transparent 72%) 0 0/14px 26px repeat-y;filter:drop-shadow(0 1px 1px rgba(60,40,30,.28));-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent)}
+.strand::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);z-index:-1}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95),var(--champ) 58%,var(--blush));opacity:.6;box-shadow:0 24px 44px -22px rgba(90,60,40,.45);animation:drift 9s ease-in-out infinite}
+.vtext{position:absolute;top:50%;writing-mode:vertical-rl;letter-spacing:.38em;font-size:.7rem;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+@keyframes drift{50%{transform:translateY(-14px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -73,12 +81,13 @@ function Header({lang,setLang,theme,setTheme,t,count,openBag}){
   const links=[["home","#home"],["collection","#collection"],["about","#about"],["contact","#contact"]];
   return (
   <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
-    <div className="mx-auto max-w-6xl px-5 h-[72px] flex items-center gap-4">
-      <a href="#home" className="serif text-xl sm:text-2xl tracking-[.18em] uppercase whitespace-nowrap">{SETTINGS.brand}</a>
+    <div className="mx-auto max-w-[1320px] px-5 h-[72px] flex items-center gap-4">
+      <a href="#home" className="serif text-base sm:text-lg tracking-[.1em] uppercase leading-tight max-w-[150px] sm:max-w-[260px]">{SETTINGS.brand}</a>
       <nav className="hidden md:flex gap-8 ml-auto text-sm tracking-wide text-mute">
         {links.map(([k,h])=><a key={k} href={h} className="hover:text-ink transition">{t[k]}</a>)}
       </nav>
-      <div className="flex items-center gap-2 sm:gap-3 ml-auto md:ml-4">
+      <div className="hidden md:flex items-center gap-2"><Social/></div>
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto md:ml-2">
         <div className="flex rounded-full border border-line bg-card p-0.5">
           {LANGS.map(([c,l])=><button key={c} onClick={()=>setLang(c)} className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs ${lang===c?'bg-accent text-white':'text-mute'}`}>{l}</button>)}
         </div>
@@ -90,13 +99,14 @@ function Header({lang,setLang,theme,setTheme,t,count,openBag}){
     </div>
     {open&&<nav className="md:hidden border-t border-line bg-bg px-5 py-2">
       {links.map(([k,h])=><a key={k} href={h} onClick={()=>setOpen(false)} className="block py-3 border-b border-line/60 text-mute">{t[k]}</a>)}
+      <div className="flex gap-3 py-4"><Social/></div>
     </nav>}
   </header>);
 }
 
 function Hero({t}){
   return (
-  <section id="home" className="mx-auto max-w-6xl px-5 pt-12 pb-20 md:pt-20 grid md:grid-cols-2 gap-12 items-center">
+  <section id="home" className="mx-auto max-w-[1320px] px-5 pt-12 pb-20 md:pt-20 grid md:grid-cols-2 gap-12 items-center">
     <Reveal>
       <p className="text-xs tracking-[.3em] uppercase text-accent mb-5">{t.hero_tag}</p>
       <h1 className="serif text-5xl sm:text-6xl lg:text-7xl leading-[1.05] mb-6">{t.hero_t}</h1>
@@ -113,7 +123,7 @@ function Hero({t}){
   </section>);
 }
 
-function ProductCard({p,t,addToBag}){
+function ProductCard({p,t,addToBag,openContact}){
   const [size,setSize]=useState(p.sizes[0]);
   const [done,setDone]=useState(false);
   const pr=priceLabel(p.price);
@@ -129,22 +139,22 @@ function ProductCard({p,t,addToBag}){
         {p.sizes.map(s=><button key={s} onClick={()=>setSize(s)} className={`chip ${size===s?'on':''}`}>{s}</button>)}
       </div>
       <div className="flex flex-col gap-2">
-        <a className="btn btn-p" target="_blank" rel="noopener" href={waUrl(t.m_one(p.name,size,pr))}>{t.order}</a>
+        <button className="btn btn-p" onClick={()=>openContact(t.m_one(p.name,size,pr))}>{t.order}</button>
         <button className="btn btn-o" onClick={()=>{addToBag(p,size);setDone(true);setTimeout(()=>setDone(false),1400)}}>{done?t.added:t.add}</button>
       </div>
     </div>
   </article></Reveal>);
 }
 
-const Collection=({t,addToBag})=>(
-  <section id="collection" className="mx-auto max-w-6xl px-5 py-16">
+const Collection=({t,addToBag,openContact})=>(
+  <section id="collection" className="mx-auto max-w-[1320px] px-5 py-16">
     <Reveal className="text-center mb-14"><h2 className="serif text-4xl sm:text-5xl mb-4">{t.col_t}</h2><Pearls className="justify-center mb-4"/><p className="text-mute">{t.col_s}</p></Reveal>
-    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{PRODUCTS.map(p=><ProductCard key={p.id} p={p} t={t} addToBag={addToBag}/>)}</div>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{PRODUCTS.map(p=><ProductCard key={p.id} p={p} t={t} addToBag={addToBag} openContact={openContact}/>)}</div>
   </section>);
 
 const Story=({t})=>(
   <section id="about" className="bg-champ/30 py-20 mt-10">
-    <div className="mx-auto max-w-6xl px-5 grid md:grid-cols-2 gap-12 items-center">
+    <div className="mx-auto max-w-[1320px] px-5 grid md:grid-cols-2 gap-12 items-center">
       <Reveal><div className="aspect-[5/6] rounded-[2rem] overflow-hidden"><Img src={SETTINGS.storyImage} label="STORY PHOTO HERE" alt="Pearl ballerina artwork"/></div></Reveal>
       <Reveal>
         <p className="text-xs tracking-[.3em] uppercase text-accent mb-4">{t.story_k}</p>
@@ -156,7 +166,7 @@ const Story=({t})=>(
   </section>);
 
 const Why=({t})=>(
-  <section className="mx-auto max-w-6xl px-5 py-20">
+  <section className="mx-auto max-w-[1320px] px-5 py-20">
     <Reveal className="text-center mb-12"><h2 className="serif text-4xl sm:text-5xl mb-4">{t.why_t}</h2><Pearls className="justify-center"/></Reveal>
     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {[1,2,3,4].map(i=><Reveal key={i}><div className="h-full text-center bg-card border border-line rounded-3xl p-8">
@@ -164,7 +174,7 @@ const Why=({t})=>(
     </div>
   </section>);
 
-function Contact({t}){
+function Contact({t,openContact}){
   const ig=SETTINGS.instagram;
   const rows=[[t.phone,SETTINGS.phoneDisplay],[t.mail,SETTINGS.email],[t.addr,SETTINGS.address]];
   return (
@@ -172,9 +182,9 @@ function Contact({t}){
     <Reveal><div className="bg-card border border-line rounded-[2rem] p-8 sm:p-14 text-center">
       <h2 className="serif text-4xl sm:text-5xl mb-4">{t.con_t}</h2><Pearls className="justify-center mb-5"/>
       <p className="text-mute max-w-lg mx-auto mb-8">{t.con_s}</p>
-      <div className="flex flex-wrap gap-3 justify-center mb-10">
-        <a className="btn btn-p" target="_blank" rel="noopener" href={waUrl(t.m_gen)}>{t.wa}</a>
-        <a className="btn btn-o" target="_blank" rel="noopener" href={ig}>{t.ig}</a>
+      <div className="flex flex-wrap items-center gap-4 justify-center mb-10">
+        <button className="btn btn-p" onClick={()=>openContact(t.m_gen)}>{t.wa}</button>
+        <div className="flex gap-2"><Social/></div>
       </div>
       <div className="grid sm:grid-cols-3 gap-6 text-sm">
         {rows.map(([k,v])=><div key={k}><p className="text-xs tracking-widest uppercase text-mute mb-1">{k}</p><p>{v}</p></div>)}
@@ -183,23 +193,24 @@ function Contact({t}){
   </section>);
 }
 
-const Footer=({t})=>(
+const Footer=({t,openContact})=>(
   <footer className="border-t border-line mt-10 py-12">
-    <div className="mx-auto max-w-6xl px-5 grid gap-8 sm:grid-cols-3 items-start">
+    <div className="mx-auto max-w-[1320px] px-5 grid gap-8 sm:grid-cols-3 items-start">
       <div><p className="serif text-2xl tracking-[.18em] uppercase mb-3">{SETTINGS.brand}</p><Pearls/></div>
       <nav className="flex flex-col gap-2 text-mute text-sm">
         {[["home","#home"],["collection","#collection"],["about","#about"],["contact","#contact"]].map(([k,h])=><a key={k} href={h} className="hover:text-ink">{t[k]}</a>)}
       </nav>
       <div className="flex flex-col gap-2 text-mute text-sm">
-        <a href={SETTINGS.instagram} target="_blank" rel="noopener" className="hover:text-ink">Instagram</a>
-        <a href={waUrl(t.m_gen)} target="_blank" rel="noopener" className="hover:text-ink">WhatsApp: {SETTINGS.phoneDisplay}</a>
+        <div className="flex gap-2 mb-1"><Social/></div>
+        <button onClick={()=>openContact(t.m_gen)} className="text-left hover:text-ink underline underline-offset-4">{t.wa}</button>
+        <span>{SETTINGS.phoneDisplay}</span>
         <span>{SETTINGS.email}</span>
       </div>
     </div>
-    <p className="mx-auto max-w-6xl px-5 mt-10 text-xs text-mute">© {new Date().getFullYear()} {SETTINGS.brand}. {t.rights}</p>
+    <p className="mx-auto max-w-[1320px] px-5 mt-10 text-xs text-mute">© {new Date().getFullYear()} {SETTINGS.brand}. {t.rights}</p>
   </footer>);
 
-function BagDrawer({open,onClose,items,setItems,t}){
+function BagDrawer({open,onClose,items,setItems,t,openContact}){
   const msg=[t.m_bag,...items.map(i=>t.m_line(i.qty,i.name,i.size,priceLabel(i.price)))].join('\n');
   return (
   <div className={`fixed inset-0 z-50 ${open?'':'pointer-events-none'}`} aria-hidden={!open}>
@@ -213,8 +224,105 @@ function BagDrawer({open,onClose,items,setItems,t}){
             <button className="text-xs text-accent underline" onClick={()=>setItems(items.filter(x=>x.key!==i.key))}>{t.remove}</button>
           </div>))}
       </div>
-      {items.length>0&&<a className="btn btn-p mt-5" target="_blank" rel="noopener" href={waUrl(msg)}>{t.send}</a>}
+      {items.length>0&&<button className="btn btn-p mt-5" onClick={()=>openContact(msg)}>{t.send}</button>}
     </aside>
+  </div>);
+}
+
+const isSet=v=>!!v&&!/HERE/i.test(v);
+const digits=v=>String(v||'').replace(/\D/g,'');
+const igUser=()=>isSet(SETTINGS.instagram)?SETTINGS.instagram.split('?')[0].split('/').filter(Boolean).pop():'';
+const copyText=async txt=>{
+  try{await navigator.clipboard.writeText(txt);return true}
+  catch(e){try{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}
+};
+const Svg=({children,fill})=><svg viewBox="0 0 24 24" width="24" height="24" fill={fill?'currentColor':'none'} stroke={fill?'none':'currentColor'} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
+const ICONS={
+  wa:<Svg><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3Z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1.2-1.4-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5Z"/></Svg>,
+  ms:<Svg><path d="M12 3C7 3 3 6.8 3 11.5c0 2.6 1.2 4.8 3.2 6.3V21l3-1.7c.9.2 1.8.4 2.8.4 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M6.8 14l3.5-3.7 2.2 2 3.5-2.8-3.4 3.8-2.2-2-3.6 2.7Z"/></Svg>,
+  vb:<Svg><path d="M12 3C7.5 3 4 5.5 4 10c0 2.3 1 4.2 2.6 5.5V20l3.2-2c.7.1 1.4.2 2.2.2 4.5 0 8-2.6 8-7.2S16.5 3 12 3Z"/><path d="M9.2 7.5c0 3 2.3 5.3 5.3 5.3l.9-1.1-1.6-.8-.8.6c-.8-.3-1.6-1.1-1.9-1.9l.6-.8-.8-1.6-1.7.3Z"/></Svg>,
+  ig:<Svg><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".6" fill="currentColor"/></Svg>,
+  fb:<Svg fill><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.3.3-.6.6-.6Z"/></Svg>,
+  tel:<Svg><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></Svg>
+};
+
+function Social({className=''}){
+  const items=[['Facebook',SETTINGS.facebook,ICONS.fb],['Instagram',SETTINGS.instagram,ICONS.ig]];
+  return <>{items.map(([n,u,ic])=>{const ok=isSet(u);return (
+    <a key={n} aria-label={n} title={ok?n:n+' — link not set'} href={ok?u:undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!ok}
+       onClick={e=>{if(!ok)e.preventDefault()}}
+       className={`w-9 h-9 rounded-full border border-line bg-card grid place-items-center text-ink transition hover:text-accent hover:border-accent ${ok?'':'opacity-40 cursor-not-allowed'} ${className}`}>{ic}</a>)})}</>;
+}
+
+function ContactModal({msg,onClose,t}){
+  const [note,setNote]=useState('');
+  const open=msg!==null;
+  useEffect(()=>{
+    setNote('');
+    if(!open)return;
+    const k=e=>{if(e.key==='Escape')onClose()};
+    document.addEventListener('keydown',k);document.body.style.overflow='hidden';
+    return()=>{document.removeEventListener('keydown',k);document.body.style.overflow=''};
+  },[open]);
+  if(!open)return null;
+  const doCopy=()=>copyText(msg).then(ok=>setNote(ok?t.copied:t.fallback));
+  const ch=[
+    {id:'wa',name:'WhatsApp',ok:isSet(SETTINGS.whatsapp),href:`https://wa.me/${digits(SETTINGS.whatsapp)}?text=${encodeURIComponent(msg)}`,color:'#25A55A'},
+    {id:'ms',name:'Messenger',ok:isSet(SETTINGS.messenger),href:`https://m.me/${SETTINGS.messenger}`,copy:1,color:'#0A7CFF'},
+    {id:'vb',name:'Viber',ok:isSet(SETTINGS.viber),href:`viber://chat?number=%2B${digits(SETTINGS.viber)}`,copy:1,app:1,color:'#7360F2'},
+    {id:'ig',name:'Instagram',ok:!!igUser(),href:`https://ig.me/m/${igUser()}`,copy:1,color:'#D62976'},
+    {id:'tel',name:t.call,ok:isSet(SETTINGS.phone),href:`tel:+${digits(SETTINGS.phone)}`,tel:1,color:'var(--accent)'}];
+  const go=c=>{
+    if(!c.ok)return;
+    if(c.copy)doCopy();
+    if(c.tel){window.location.href=c.href;return}
+    if(c.app){
+      let left=false;const v=()=>{if(document.hidden)left=true};
+      document.addEventListener('visibilitychange',v);window.addEventListener('blur',()=>{left=true},{once:true});
+      setTimeout(()=>{document.removeEventListener('visibilitychange',v);if(!left)setNote(t.appfail)},1800);
+      window.location.href=c.href;return;
+    }
+    window.open(c.href,'_blank','noopener');
+  };
+  return (
+  <div className="fixed inset-0 z-[70] grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={t.ct_title}>
+    <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" onClick={onClose}/>
+    <div className="relative w-full max-w-md max-h-[92vh] overflow-auto bg-bg border border-line rounded-[2rem] p-6 sm:p-8 shadow-[0_40px_80px_-30px_rgba(60,40,30,.55)]">
+      <button onClick={onClose} aria-label={t.close} className="absolute right-5 top-4 text-2xl text-mute">✕</button>
+      <Pearls className="justify-center mb-3"/>
+      <h2 className="serif text-3xl text-center mb-2">{t.ct_title}</h2>
+      <p className="text-center text-mute text-sm mb-6">{t.ct_sub}</p>
+      <div className="grid gap-2.5">
+        {ch.map(c=><button key={c.id} onClick={()=>go(c)} disabled={!c.ok} className="flex items-center gap-4 rounded-2xl border border-line bg-card px-4 py-3 text-left transition hover:border-accent hover:-translate-y-0.5 disabled:opacity-45 disabled:hover:translate-y-0 disabled:cursor-not-allowed">
+          <span style={{color:c.color}}>{ICONS[c.id]}</span>
+          <span className="flex-1">{c.name}{!c.ok&&<small className="block text-xs text-mute">{t.notset}</small>}</span>
+          <span className="text-mute">→</span></button>)}
+      </div>
+      <div className="mt-5 rounded-2xl bg-champ/30 p-4 text-sm text-mute whitespace-pre-line">{msg}</div>
+      <button className="btn btn-o w-full mt-3" onClick={doCopy}>{t.copy}</button>
+      {note&&<p role="status" className="mt-3 text-center text-sm text-accent">{note}</p>}
+    </div>
+  </div>);
+}
+
+function SideDecor({t}){
+  return (
+  <div className="hidden 2xl:block">
+    <div className="mg mg-l">
+      <span className="strand"/>
+      <i className="orb" style={{width:120,height:120,left:'12%',top:'14%'}}/>
+      <i className="orb" style={{width:64,height:64,left:'74%',top:'38%',animationDelay:'-3s'}}/>
+      <i className="orb" style={{width:96,height:96,left:'16%',top:'70%',animationDelay:'-6s'}}/>
+      <span className="vtext serif" style={{left:'calc(50% + 24px)',transform:'translateY(-50%) rotate(180deg)'}}>{t.hero_tag}</span>
+    </div>
+    <div className="mg mg-r">
+      <span className="strand" style={{backgroundPositionY:13}}/>
+      <i className="orb" style={{width:88,height:88,right:'14%',top:'22%',animationDelay:'-2s'}}/>
+      <i className="orb" style={{width:128,height:128,right:'10%',top:'56%',animationDelay:'-5s'}}/>
+      <i className="orb" style={{width:56,height:56,right:'72%',top:'80%',animationDelay:'-7s'}}/>
+      <span className="vtext serif" style={{right:'calc(50% + 24px)',transform:'translateY(-50%)'}}>{SETTINGS.phoneDisplay}</span>
+      <div className="absolute left-1/2 -ml-[18px] bottom-[9vh] flex flex-col gap-3 pointer-events-auto"><Social/></div>
+    </div>
   </div>);
 }
 
@@ -223,6 +331,8 @@ function App(){
   const [theme,setTheme]=useState(()=>load('theme','ivory'));
   const [items,setItems]=useState(()=>{try{return JSON.parse(load('bag','[]'))}catch(e){return[]}});
   const [bagOpen,setBagOpen]=useState(false);
+  const [cmsg,setCmsg]=useState(null);
+  const openContact=m=>{setBagOpen(false);setCmsg(m)};
   const t=I18N[lang]||I18N.ka;
   useEffect(()=>{document.documentElement.lang=lang;store('lang',lang)},[lang]);
   useEffect(()=>{document.documentElement.dataset.theme=theme;store('theme',theme)},[theme]);
@@ -233,10 +343,12 @@ function App(){
     return f?cur.map(i=>i.key===key?{...i,qty:i.qty+1}:i):[...cur,{key,name:p.name,size,price:p.price,qty:1}];
   });
   return <>
+    <SideDecor t={t}/>
     <Header {...{lang,setLang,theme,setTheme,t}} count={items.reduce((a,i)=>a+i.qty,0)} openBag={()=>setBagOpen(true)}/>
-    <main><Hero t={t}/><Collection t={t} addToBag={addToBag}/><Story t={t}/><Why t={t}/><Contact t={t}/></main>
-    <Footer t={t}/>
-    <BagDrawer open={bagOpen} onClose={()=>setBagOpen(false)} items={items} setItems={setItems} t={t}/>
+    <main><Hero t={t}/><Collection t={t} addToBag={addToBag} openContact={openContact}/><Story t={t}/><Why t={t}/><Contact t={t} openContact={openContact}/></main>
+    <Footer t={t} openContact={openContact}/>
+    <BagDrawer open={bagOpen} onClose={()=>setBagOpen(false)} items={items} setItems={setItems} t={t} openContact={openContact}/>
+    <ContactModal msg={cmsg} onClose={()=>setCmsg(null)} t={t}/>
   </>;
 }
 ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
