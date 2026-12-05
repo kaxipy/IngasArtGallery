@@ -333,7 +333,7 @@ function App(){
   const [bagOpen,setBagOpen]=useState(false);
   const [cmsg,setCmsg]=useState(null);
   const openContact=m=>{setBagOpen(false);setCmsg(m)};
-  const t=I18N[lang]||I18N.ka;
+  const t={...I18N.en,...(I18N[lang]||I18N.ka)}; // missing keys fall back to English
   useEffect(()=>{document.documentElement.lang=lang;store('lang',lang)},[lang]);
   useEffect(()=>{document.documentElement.dataset.theme=theme;store('theme',theme)},[theme]);
   useEffect(()=>{store('bag',JSON.stringify(items))},[items]);
