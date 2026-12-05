@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="ivory">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl Ballerina Art</title>
+<meta name="description" content="Ballerina artworks with pearls, beads and delicate details.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500&family=Noto+Serif+Georgian:wght@400;500;600&family=Noto+Sans+Georgian:wght@300;400;500&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'ivory'}catch(e){}</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',mute:'var(--mute)',line:'var(--line)',accent:'var(--accent)',blush:'var(--blush)',champ:'var(--champ)'}}}}
+</script>
+<style>
+:root,[data-theme=ivory]{--bg:#FAF6EF;--card:#FFFDF9;--ink:#3A2F2A;--mute:#7C6D63;--line:#E6DBCB;--accent:#A8765E;--blush:#EBD5CF;--champ:#E7D6B8}
+[data-theme=champagne]{--bg:#EADFCC;--card:#F4EBDB;--ink:#33271F;--mute:#6E5F52;--line:#D6C6AB;--accent:#8F5E49;--blush:#DDBFB4;--champ:#D9C29A}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font-family:'Jost',sans-serif;font-weight:300;transition:background .5s,color .5s;overflow-x:hidden}
+.serif{font-family:'Cormorant Garamond',serif;font-weight:500;letter-spacing:.01em}
+html[lang=ka] body{font-family:'Noto Sans Georgian','Jost',sans-serif}
+html[lang=ka] .serif{font-family:'Noto Serif Georgian','Cormorant Garamond',serif;letter-spacing:0}
+.pearl{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#f1e9dc 55%,#cbbca3);box-shadow:0 1px 2px rgba(60,40,30,.25)}
+.ph{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.7),transparent 55%),linear-gradient(160deg,var(--blush),var(--champ))}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:.85rem 1.6rem;border-radius:999px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:500;transition:all .35s;cursor:pointer;border:1px solid var(--accent)}
+html[lang=ka] .btn,html[lang=ru] .btn{letter-spacing:.04em}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 10px 24px -12px var(--accent)}
+.btn-o{color:var(--accent);background:transparent}.btn-o:hover{background:var(--accent);color:#fff}
+.chip{min-width:2.4rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--line);font-size:.8rem;cursor:pointer;transition:.25s}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pc img,.pc .ph{transition:transform .9s cubic-bezier(.2,.7,.2,1)}.pc:hover .imgbox>*{transform:scale(1.05)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="products.js"></script>
+<script src="translations.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef}=React;
+const waUrl=t=>`https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(t)}`;
+const priceLabel=p=>typeof p==='number'?`${p} ₾`:p;
+const LANGS=[["ka","🇬🇪 GE"],["en","🇬🇧 EN"],["ru","🇷🇺 RU"]];
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+
+function Reveal({children,className=''}){
+  const r=useRef(),[s,setS]=useState(false);
+  useEffect(()=>{if(!('IntersectionObserver' in window)){setS(true);return}
+    const io=new IntersectionObserver(([e])=>{if(e.isIntersecting){setS(true);io.disconnect()}},{threshold:.1});
+    io.observe(r.current);return()=>io.disconnect()},[]);
+  return <div ref={r} className={`reveal ${s?'in':''} ${className}`}>{children}</div>;
+}
+const Pearls=({className=''})=><div className={`flex items-center gap-2 ${className}`} aria-hidden="true"><i className="pearl"/><i className="pearl scale-125"/><i className="pearl"/></div>;
+function Img({src,label,alt,eager,fit,className=''}){
+  const [bad,setBad]=useState(false);
+  useEffect(()=>setBad(false),[src]);
+  return src && !bad
+    ? <img src={src} alt={alt||label} loading={eager?'eager':'lazy'} decoding="async" onError={()=>setBad(true)} className={`w-full h-full ${fit?'object-contain':'object-cover'} ${className}`}/>
+    : <div className="ph w-full h-full grid place-items-center p-4 text-center"><span className="serif text-mute text-sm tracking-[.25em] uppercase">{label}</span></div>;
+}
+const BagIcon=()=><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>;
+
+function Header({lang,setLang,theme,setTheme,t,count,openBag}){
+  const [open,setOpen]=useState(false);
+  const links=[["home","#home"],["collection","#collection"],["about","#about"],["contact","#contact"]];
+  return (
+  <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+    <div className="mx-auto max-w-6xl px-5 h-[72px] flex items-center gap-4">
+      <a href="#home" className="serif text-xl sm:text-2xl tracking-[.18em] uppercase whitespace-nowrap">{SETTINGS.brand}</a>
+      <nav className="hidden md:flex gap-8 ml-auto text-sm tracking-wide text-mute">
+        {links.map(([k,h])=><a key={k} href={h} className="hover:text-ink transition">{t[k]}</a>)}
+      </nav>
+      <div className="flex items-center gap-2 sm:gap-3 ml-auto md:ml-4">
+        <div className="flex rounded-full border border-line bg-card p-0.5">
+          {LANGS.map(([c,l])=><button key={c} onClick={()=>setLang(c)} className={`px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs ${lang===c?'bg-accent text-white':'text-mute'}`}>{l}</button>)}
+        </div>
+        <button aria-label="Theme" onClick={()=>setTheme(theme==='ivory'?'champagne':'ivory')} className="w-9 h-9 rounded-full border border-line bg-card grid place-items-center">{theme==='ivory'?'🌙':'☀️'}</button>
+        <button aria-label={t.bag} onClick={openBag} className="relative w-9 h-9 grid place-items-center"><BagIcon/>
+          {count>0&&<span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] rounded-full bg-accent text-white text-[10px] grid place-items-center">{count}</span>}</button>
+        <button aria-label="Menu" aria-expanded={open} onClick={()=>setOpen(!open)} className="md:hidden w-9 h-9 grid place-items-center text-xl">{open?'✕':'☰'}</button>
+      </div>
+    </div>
+    {open&&<nav className="md:hidden border-t border-line bg-bg px-5 py-2">
+      {links.map(([k,h])=><a key={k} href={h} onClick={()=>setOpen(false)} className="block py-3 border-b border-line/60 text-mute">{t[k]}</a>)}
+    </nav>}
+  </header>);
+}
+
+function Hero({t}){
+  return (
+  <section id="home" className="mx-auto max-w-6xl px-5 pt-12 pb-20 md:pt-20 grid md:grid-cols-2 gap-12 items-center">
+    <Reveal>
+      <p className="text-xs tracking-[.3em] uppercase text-accent mb-5">{t.hero_tag}</p>
+      <h1 className="serif text-5xl sm:text-6xl lg:text-7xl leading-[1.05] mb-6">{t.hero_t}</h1>
+      <Pearls className="mb-6"/>
+      <p className="text-mute text-lg max-w-md mb-9 leading-relaxed">{t.hero_s}</p>
+      <a href="#collection" className="btn btn-p">{t.hero_cta}</a>
+    </Reveal>
+    <Reveal className="relative">
+      <div className="absolute -inset-3 rounded-t-full rounded-b-[2rem] border border-line" aria-hidden="true"/>
+      <div className="relative aspect-[4/5] rounded-t-full rounded-b-[2rem] overflow-hidden shadow-[0_30px_60px_-30px_rgba(90,60,40,.45)]">
+        <Img src={SETTINGS.heroImage} label="HERO PHOTO HERE" alt="Ballerina artwork with pearls" eager/>
+      </div>
+    </Reveal>
+  </section>);
+}
+
+function ProductCard({p,t,addToBag}){
+  const [size,setSize]=useState(p.sizes[0]);
+  const [done,setDone]=useState(false);
+  const pr=priceLabel(p.price);
+  return (
+  <Reveal>
+  <article className="pc group bg-card border border-line rounded-3xl p-3 transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgba(90,60,40,.5)]">
+    <div className="imgbox aspect-[4/5] rounded-2xl overflow-hidden bg-champ/30"><Img src={p.image} label="PHOTO HERE" alt={p.name} fit/></div>
+    <div className="px-2 pt-5 pb-3">
+      <h3 className="serif text-2xl leading-tight">{p.name}</h3>
+      <p className="text-accent mt-1 mb-4">{pr}</p>
+      <p className="text-xs tracking-widest uppercase text-mute mb-2">{t.size}</p>
+      <div className="flex flex-wrap gap-2 mb-5">
+        {p.sizes.map(s=><button key={s} onClick={()=>setSize(s)} className={`chip ${size===s?'on':''}`}>{s}</button>)}
+      </div>
+      <div className="flex flex-col gap-2">
+        <a className="btn btn-p" target="_blank" rel="noopener" href={waUrl(t.m_one(p.name,size,pr))}>{t.order}</a>
+        <button className="btn btn-o" onClick={()=>{addToBag(p,size);setDone(true);setTimeout(()=>setDone(false),1400)}}>{done?t.added:t.add}</button>
+      </div>
+    </div>
+  </article></Reveal>);
+}
+
+const Collection=({t,addToBag})=>(
+  <section id="collection" className="mx-auto max-w-6xl px-5 py-16">
+    <Reveal className="text-center mb-14"><h2 className="serif text-4xl sm:text-5xl mb-4">{t.col_t}</h2><Pearls className="justify-center mb-4"/><p className="text-mute">{t.col_s}</p></Reveal>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">{PRODUCTS.map(p=><ProductCard key={p.id} p={p} t={t} addToBag={addToBag}/>)}</div>
+  </section>);
+
+const Story=({t})=>(
+  <section id="about" className="bg-champ/30 py-20 mt-10">
+    <div className="mx-auto max-w-6xl px-5 grid md:grid-cols-2 gap-12 items-center">
+      <Reveal><div className="aspect-[5/6] rounded-[2rem] overflow-hidden"><Img src={SETTINGS.storyImage} label="STORY PHOTO HERE" alt="Pearl ballerina artwork"/></div></Reveal>
+      <Reveal>
+        <p className="text-xs tracking-[.3em] uppercase text-accent mb-4">{t.story_k}</p>
+        <h2 className="serif text-4xl sm:text-5xl leading-tight mb-6">{t.story_t}</h2>
+        <p className="text-mute leading-relaxed mb-4">{t.story_p1}</p>
+        <p className="text-mute leading-relaxed">{t.story_p2}</p>
+      </Reveal>
+    </div>
+  </section>);
+
+const Why=({t})=>(
+  <section className="mx-auto max-w-6xl px-5 py-20">
+    <Reveal className="text-center mb-12"><h2 className="serif text-4xl sm:text-5xl mb-4">{t.why_t}</h2><Pearls className="justify-center"/></Reveal>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {[1,2,3,4].map(i=><Reveal key={i}><div className="h-full text-center bg-card border border-line rounded-3xl p-8">
+        <div className="pearl mx-auto mb-5 !w-4 !h-4"/><h3 className="serif text-xl mb-3">{t['w'+i]}</h3><p className="text-mute text-sm leading-relaxed">{t['w'+i+'d']}</p></div></Reveal>)}
+    </div>
+  </section>);
+
+function Contact({t}){
+  const ig=SETTINGS.instagram;
+  const rows=[[t.phone,SETTINGS.phoneDisplay],[t.mail,SETTINGS.email],[t.addr,SETTINGS.address]];
+  return (
+  <section id="contact" className="mx-auto max-w-4xl px-5 py-16">
+    <Reveal><div className="bg-card border border-line rounded-[2rem] p-8 sm:p-14 text-center">
+      <h2 className="serif text-4xl sm:text-5xl mb-4">{t.con_t}</h2><Pearls className="justify-center mb-5"/>
+      <p className="text-mute max-w-lg mx-auto mb-8">{t.con_s}</p>
+      <div className="flex flex-wrap gap-3 justify-center mb-10">
+        <a className="btn btn-p" target="_blank" rel="noopener" href={waUrl(t.m_gen)}>{t.wa}</a>
+        <a className="btn btn-o" target="_blank" rel="noopener" href={ig}>{t.ig}</a>
+      </div>
+      <div className="grid sm:grid-cols-3 gap-6 text-sm">
+        {rows.map(([k,v])=><div key={k}><p className="text-xs tracking-widest uppercase text-mute mb-1">{k}</p><p>{v}</p></div>)}
+      </div>
+    </div></Reveal>
+  </section>);
+}
+
+const Footer=({t})=>(
+  <footer className="border-t border-line mt-10 py-12">
+    <div className="mx-auto max-w-6xl px-5 grid gap-8 sm:grid-cols-3 items-start">
+      <div><p className="serif text-2xl tracking-[.18em] uppercase mb-3">{SETTINGS.brand}</p><Pearls/></div>
+      <nav className="flex flex-col gap-2 text-mute text-sm">
+        {[["home","#home"],["collection","#collection"],["about","#about"],["contact","#contact"]].map(([k,h])=><a key={k} href={h} className="hover:text-ink">{t[k]}</a>)}
+      </nav>
+      <div className="flex flex-col gap-2 text-mute text-sm">
+        <a href={SETTINGS.instagram} target="_blank" rel="noopener" className="hover:text-ink">Instagram</a>
+        <a href={waUrl(t.m_gen)} target="_blank" rel="noopener" className="hover:text-ink">WhatsApp: {SETTINGS.phoneDisplay}</a>
+        <span>{SETTINGS.email}</span>
+      </div>
+    </div>
+    <p className="mx-auto max-w-6xl px-5 mt-10 text-xs text-mute">© {new Date().getFullYear()} {SETTINGS.brand}. {t.rights}</p>
+  </footer>);
+
+function BagDrawer({open,onClose,items,setItems,t}){
+  const msg=[t.m_bag,...items.map(i=>t.m_line(i.qty,i.name,i.size,priceLabel(i.price)))].join('\n');
+  return (
+  <div className={`fixed inset-0 z-50 ${open?'':'pointer-events-none'}`} aria-hidden={!open}>
+    <div onClick={onClose} className={`absolute inset-0 bg-ink/30 transition-opacity duration-500 ${open?'opacity-100':'opacity-0'}`}/>
+    <aside className={`absolute right-0 top-0 h-full w-full max-w-sm bg-bg border-l border-line p-6 flex flex-col transition-transform duration-500 ${open?'translate-x-0':'translate-x-full'}`}>
+      <div className="flex items-center justify-between mb-6"><h2 className="serif text-3xl">{t.bag}</h2><button onClick={onClose} aria-label={t.close} className="text-2xl">✕</button></div>
+      <div className="flex-1 overflow-auto">
+        {items.length===0?<p className="text-mute">{t.empty}</p>:items.map(i=>(
+          <div key={i.key} className="flex justify-between gap-3 py-4 border-b border-line">
+            <div><p className="serif text-lg">{i.qty}× {i.name}</p><p className="text-sm text-mute">{t.size}: {i.size} · {priceLabel(i.price)}</p></div>
+            <button className="text-xs text-accent underline" onClick={()=>setItems(items.filter(x=>x.key!==i.key))}>{t.remove}</button>
+          </div>))}
+      </div>
+      {items.length>0&&<a className="btn btn-p mt-5" target="_blank" rel="noopener" href={waUrl(msg)}>{t.send}</a>}
+    </aside>
+  </div>);
+}
+
+function App(){
+  const [lang,setLang]=useState(()=>load('lang','ka'));
+  const [theme,setTheme]=useState(()=>load('theme','ivory'));
+  const [items,setItems]=useState(()=>{try{return JSON.parse(load('bag','[]'))}catch(e){return[]}});
+  const [bagOpen,setBagOpen]=useState(false);
+  const t=I18N[lang]||I18N.ka;
+  useEffect(()=>{document.documentElement.lang=lang;store('lang',lang)},[lang]);
+  useEffect(()=>{document.documentElement.dataset.theme=theme;store('theme',theme)},[theme]);
+  useEffect(()=>{store('bag',JSON.stringify(items))},[items]);
+  useEffect(()=>{document.title=SETTINGS.brand},[]);
+  const addToBag=(p,size)=>setItems(cur=>{
+    const key=p.id+'|'+size,f=cur.find(i=>i.key===key);
+    return f?cur.map(i=>i.key===key?{...i,qty:i.qty+1}:i):[...cur,{key,name:p.name,size,price:p.price,qty:1}];
+  });
+  return <>
+    <Header {...{lang,setLang,theme,setTheme,t}} count={items.reduce((a,i)=>a+i.qty,0)} openBag={()=>setBagOpen(true)}/>
+    <main><Hero t={t}/><Collection t={t} addToBag={addToBag}/><Story t={t}/><Why t={t}/><Contact t={t}/></main>
+    <Footer t={t}/>
+    <BagDrawer open={bagOpen} onClose={()=>setBagOpen(false)} items={items} setItems={setItems} t={t}/>
+  </>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
